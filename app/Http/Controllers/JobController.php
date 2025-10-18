@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Job;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class JobController extends Controller
+{
+    public function index()
+    {
+        $jobs = Job::latest()->get();
+        return view('jobs.index', compact('jobs'));
+    }
+
+    public function create()
+    {
+        return view('jobs.create');
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'title' => 'required',
+            'description' => 'required',
+            'location' => 'required',
+            'salary' => 'nullable',
+        ]);
+
+        Job::create([
+            'title' => $request->title,
+            'description' => $request->description,
+            'location' => $request->location,
+            'salary' => $request->salary,
+            'user_id' => Auth::id(),
+        ]);
+
+        return redirect()->route('jobs.index')->with('success', 'Job posted successfully!');
+    }
+
+    public function show(Job $job)
+    {
+        return view('jobs.show', compact('job'));
+    }
+}
